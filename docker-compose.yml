@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend
+    command: ["npm", "run", "dev", "--", "--host"]
+    ports:
+      - "5173:5173"
+    depends_on:
+      - express
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  express:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: express
+    command: ["node", "server.js"]
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    env_file:
+      - .env
+
+  groq:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: python
+    command: ["uvicorn", "pubmed_groq:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+
+  advanced:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: python
+    command: ["uvicorn", "pubmed_advanced_api_only:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: python
+    command: ["uvicorn", "chatbot_api:app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "8002:8002"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
